@@ -12,7 +12,7 @@ Copy `review-comments.js` into the preview's `assets/` and add before `</body>` 
 ```
 
 (Use a relative path such as `../assets/review-comments.js` on GitHub Pages project sites.)
-The site key is taken from the URL: `localember.github.io/<repo>/` becomes `localember/<repo>`.
+The site key is taken from the URL: `localember.github.io/<repo>/` and `review.localember.com/<repo>/` both become `localember/<repo>`.
 Override with `data-site="localember/<repo>"` on the tag if needed.
 
 ## How a reviewer uses it
@@ -31,7 +31,7 @@ Google Sheet **Preview comments** in Drive Local Ember Ops, one row per comment:
 Backend: `apps-script/Code.gs`, an Apps Script web app (Execute as: Me, Access: Anyone).
 `doPost` appends (text/plain JSON, no CORS preflight; idempotent on the client id), `doGet` lists by site and page.
 Guards: shared review key (spam filter only, it is public), `localember/<repo>` site allowlist,
-`https://localember.github.io/` page allowlist, 4000-char limit, formula-injection guard, 300 posts per site per hour.
+page allowlist for `https://localember.github.io/` and `https://review.localember.com/` (pages from either origin are stored and matched as `https://localember.github.io/<path>`, so comments stay in one thread across both domains), 4000-char limit, formula-injection guard, 300 posts per site per hour.
 
 ## Config
 

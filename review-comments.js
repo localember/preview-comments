@@ -1,6 +1,7 @@
 /*! Local Ember preview review comments v1. Reviewer tool only, not part of the site design.
  * Include once per page:  <script src="/assets/review-comments.js" defer></script>
- * Optional attributes on the tag: data-site="localember/<repo>" (default: from the github.io URL).
+ * Optional attributes on the tag: data-site="localember/<repo>" (default: from the first path segment
+ * on localember.github.io or review.localember.com). Pages are keyed as https://localember.github.io/<path>.
  */
 (function () {
   'use strict';
@@ -16,9 +17,12 @@
   var KEY = over.key || CONFIG.KEY;
 
   var me = document.currentScript;
+  // Review hosts: localember.github.io and the review.localember.com custom domain serve the same
+  // project sites, so both derive the site from the first path segment and share one page key.
+  var REVIEW_HOST = location.hostname === 'localember.github.io' || location.hostname === 'review.localember.com';
   var SITE = (me && me.getAttribute('data-site')) || over.site ||
-    (location.hostname === 'localember.github.io' ? 'localember/' + (location.pathname.split('/')[1] || '') : '');
-  var PAGE = (over.pageOrigin || location.origin) + location.pathname;
+    (REVIEW_HOST ? 'localember/' + (location.pathname.split('/')[1] || '') : '');
+  var PAGE = (over.pageOrigin || (REVIEW_HOST ? 'https://localember.github.io' : location.origin)) + location.pathname;
   var LS = { name: 'leReviewName', pins: 'leReviewPins', pending: 'leReviewPending:' + SITE };
 
   var comments = [];      // from the store, this page only

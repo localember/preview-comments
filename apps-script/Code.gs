@@ -10,7 +10,11 @@
 var SHEET_ID = '1LEkXKL8XXiiebSUO1CkeyRjGtNABsrYrbMEE5DnaGdc';
 var REVIEW_KEY = 'le-review-7f3a';
 var SITE_RE = /^localember\/[A-Za-z0-9._-]{1,100}$/;
-var PAGE_RE = /^https:\/\/localember\.github\.io\/[^\s]{0,400}$/;
+// Pages may be sent from either review origin; both are stored and matched under localember.github.io.
+var PAGE_RE = /^https:\/\/(localember\.github\.io|review\.localember\.com)\/[^\s]{0,400}$/;
+function normPage_(p) {
+  return String(p == null ? '' : p).replace(/^https:\/\/review\.localember\.com\//, 'https://localember.github.io/');
+}
 var MAX_PER_HOUR = 300;
 var HEADERS = ['id', 'created', 'site', 'page', 'selector', 'snippet', 'x', 'y', 'viewport', 'author', 'comment', 'status', 'resolved note', 'resolved commit'];
 
@@ -46,7 +50,7 @@ function doGet(e) {
   var list = [];
   values.forEach(function (r) {
     if (r[col['site']] !== p.site) return;
-    if (p.page && r[col['page']] !== p.page) return;
+    if (p.page && normPage_(r[col['page']]) !== normPage_(p.page)) return;
     var status = r[col['status']] || 'Open';
     if (/^test/i.test(status)) return;
     list.push({
@@ -87,7 +91,7 @@ function doPost(e) {
     var created = Utilities.formatDate(now, 'America/Chicago', 'yyyy-MM-dd HH:mm:ss') + ' CT';
     var status = d.test === true ? 'Test' : 'Open';
     sh.appendRow([
-      id, created, d.site, clean_(d.page, 500), clean_(d.selector, 800), clean_(d.snippet, 300),
+      id, created, d.site, clean_(normPage_(d.page), 500), clean_(d.selector, 800), clean_(d.snippet, 300),
       num_(d.x), num_(d.y), clean_(d.viewport, 60), clean_(d.author, 80), text, status, '', ''
     ]);
     return out_({ ok: true, id: id, created: created, status: status });
